@@ -1,11 +1,14 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import userContext from '../context';
+
 
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const navigate = useNavigate();
+  const { setName, setUserid, setShopname, setEmailid, setPass } = useContext(userContext);
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -17,6 +20,15 @@ const Login = () => {
       });
 
       if (response.data.message === 'success') {
+        setUserid(response.data.userid);
+        setShopname(response.data.shopname);
+        setEmailid(response.data.email);
+        setPass(response.data.password);
+        setName(response.data.name);
+        localStorage.setItem('userid', response.data.userid);
+        localStorage.setItem('name', response.data.name);
+        localStorage.setItem('shopname', response.data.shopname);
+        localStorage.setItem('emailid', response.data.email);
         alert('Login successful');
         navigate('/dashboard');
       } else if (response.data.message === 'notfound') {
@@ -27,7 +39,7 @@ const Login = () => {
         alert('Something went wrong. Please try again.');
       }
     } catch (error) {
-        alert('Something went wrong. Please try again.');
+      alert('Something went wrong. Please try again.');
     }
   };
 
@@ -46,6 +58,7 @@ const Login = () => {
             id="email"
             name="email"
             placeholder="Enter your email"
+            required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
@@ -55,6 +68,7 @@ const Login = () => {
             id="password"
             name="password"
             placeholder="Enter your password"
+            required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />

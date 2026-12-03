@@ -9,19 +9,19 @@ const Signup = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const navigate = useNavigate();
-  const handlesignup = (e) => {
+  const handlesignup = async (e) => {
     e.preventDefault();
-    axios.post('http://localhost:5001/signup', {username, shopname, email, password})
-        .then((response) =>{
-            if(response.data.message === "success"){
-                alert("User created successfully"); 
-                navigate('/');               
-            }
-            else{
-                alert("User already exists");
-            }
-        })
-    
+    try {
+      const response = await axios.post('http://localhost:5001/signup', { username, shopname, email, password });
+      if (response.data.message === "success") {
+        alert("User created successfully");
+        navigate('/');
+      } else {
+        alert(response.data.message || "User already exists");
+      }
+    } catch (error) {
+      alert(error.response?.data?.message || "Something went wrong. Please try again.");
+    }
   };
   return (
     <div className="signup-page">
