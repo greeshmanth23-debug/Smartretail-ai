@@ -56,7 +56,7 @@ const Billing = () => {
                 return { productid: product.productid, count: product.count, productname: product.productname, productprice: product.productprice }
             }))
         } else {
-            if (item.quantity === 0) {
+            if (item.quantity <= 0) {
                 alert("out of stock");
                 return;
             }
@@ -66,14 +66,25 @@ const Billing = () => {
         console.log(cart);
         console.log(total);
     };
+    const removefromcart = (productid) => {
+        const item = cart.find((product) => product.productid === productid);
+        if (!item) return;
+        setCart(cart.filter((product) => product.productid !== productid));
+        setTotal(total - item.productprice * item.count);
+    };
     const generatebill = async () => {
         try {
+            if (cart.length === 0) {
+                alert("Cart is empty");
+                return;
+            }
             const response = await axios.post(`http://localhost:5001/generatebill/${userid}`, { cart, total, customerid: selectedcustomer });
             alert("bill generated successfully");
             setCart([]);
             setTotal(0);
             setSelectedCustomer("none");
             getbillno();
+            getallproducts();
         } catch (err) {
             console.error(err);
         }
@@ -144,6 +155,7 @@ const Billing = () => {
                                         <td>{product.productname}</td>
                                         <td>₹ {product.productprice}</td>
                                         <td>{product.count}</td>
+                                        <td onClick={() => removefromcart(product.productid)}>❌</td>
                                     </tr>
                                 ))}
                             </tbody>
@@ -205,6 +217,7 @@ const Billing = () => {
                                         <th>#</th>
                                         <th>Name</th>
                                         <th>Stock</th>
+                                        <th>Expiry Date</th>
                                         <th>Price</th>
                                     </tr>
                                 </thead>
@@ -222,6 +235,7 @@ const Billing = () => {
                                                     {product.quantity} Units
                                                 </span>
                                             </td>
+                                            <td>{product.expirydate ? new Date(product.expirydate).toLocaleDateString() : '-'}</td>
                                             <td className="price-cell">₹ {Number(product.price).toFixed(2)}</td>
                                         </tr>
                                     ))}

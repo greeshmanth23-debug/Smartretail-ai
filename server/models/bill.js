@@ -6,7 +6,7 @@ const billSchema = new mongoose.Schema({
     total: { type: Number, required: true },
     customerid: { type: String, required: true },
     billno: { type: Number, required: true }
-});
+}, { timestamps: true });
 
 const Bill = mongoose.model('Bill', billSchema);
 

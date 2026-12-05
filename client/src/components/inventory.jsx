@@ -19,11 +19,14 @@ const Inventory = () => {
     const [productquantity, setProductquantity] = useState(0);
     const [productpurchasecost, setProductpurchasecost] = useState(0);
     const [restockdate, setRestockdate] = useState('');
+    const [expirydate, setExpirydate] = useState('');
     const [category, setCategory] = useState('');
 
     const [products, setProducts] = useState([]);
     const [searchQuery, setSearchQuery] = useState('');
     const [filterCategory, setFilterCategory] = useState('');
+    const [startDate, setStartDate] = useState('');
+    const [endDate, setEndDate] = useState('');
 
     const getallproducts = async () => {
         if (!userid) return;
@@ -49,6 +52,7 @@ const Inventory = () => {
             Number(productprice) > 0 &&
             Number(productquantity) >= 0 &&
             Number(productpurchasecost) > 0 &&
+            expirydate !== '' &&
             category !== ''
         ) {
             try {
@@ -58,6 +62,7 @@ const Inventory = () => {
                     productquantity: Number(productquantity),
                     productpurchasecost: Number(productpurchasecost),
                     restockdate: today,
+                    expirydate,
                     category,
                     userid,
                 });
@@ -66,6 +71,7 @@ const Inventory = () => {
                 setProductquantity(0);
                 setProductpurchasecost(0);
                 setRestockdate('');
+                setExpirydate('');
                 setCategory('');
                 await getallproducts();
                 alert('Product added successfully');
@@ -101,6 +107,7 @@ const Inventory = () => {
             setProductprice(product.price ?? 0);
             setProductquantity(product.quantity ?? 0);
             setProductpurchasecost(product.purchase_cost ?? 0);
+            setExpirydate(product.expirydate ? new Date(product.expirydate).toISOString().split('T')[0] : '');
             setCategory(product.category || '');
             window.scrollTo({ top: 0, behavior: 'smooth' });
         } catch (err) {
@@ -109,13 +116,34 @@ const Inventory = () => {
         }
     };
 
+    const getProductTime = (product) => {
+        if (product.createdAt) return new Date(product.createdAt).getTime();
+        if (product._id) return parseInt(product._id.substring(0, 8), 16) * 1000;
+        return 0;
+    };
+
+    const isWithinDateRange = (product) => {
+        const time = getProductTime(product);
+        if (startDate) {
+            const [y, m, d] = startDate.split('-').map(Number);
+            const start = new Date(y, m - 1, d, 0, 0, 0, 0).getTime();
+            if (time < start) return false;
+        }
+        if (endDate) {
+            const [y, m, d] = endDate.split('-').map(Number);
+            const end = new Date(y, m - 1, d, 23, 59, 59, 999).getTime();
+            if (time > end) return false;
+        }
+        return true;
+    };
+
     const filteredProducts = products.filter((product) => {
         const matchesCategory = filterCategory === '' || product.category === filterCategory;
         const query = searchQuery.trim().toLowerCase();
         const matchesSearch =
             (product.productname || '').toLowerCase().includes(query) ||
             (product.productid || '').toLowerCase().includes(query);
-        return matchesCategory && matchesSearch;
+        return matchesCategory && matchesSearch && isWithinDateRange(product);
     });
 
     return (
@@ -137,6 +165,10 @@ const Inventory = () => {
                     <div className="control-field">
                         <label htmlFor="productpurchasecost">Purchase Price</label>
                         <input id="productpurchasecost" type="number" placeholder="Product Purchase Cost" value={productpurchasecost} onChange={(e) => setProductpurchasecost(e.target.value)} required />
+                    </div>
+                    <div className="control-field">
+                        <label htmlFor="expirydate">Expiry Date</label>
+                        <input id="expirydate" type="date" value={expirydate} onChange={(e) => setExpirydate(e.target.value)} required />
                     </div>
                     <div className="control-field">
                         <label htmlFor="category">Category</label>
@@ -177,6 +209,24 @@ const Inventory = () => {
                         ))}
                     </select>
                 </div>
+                <div className="control-field">
+                    <label htmlFor="inventory-start-date">Beginning Date</label>
+                    <input
+                        id="inventory-start-date"
+                        type="date"
+                        value={startDate}
+                        onChange={(e) => setStartDate(e.target.value)}
+                    />
+                </div>
+                <div className="control-field">
+                    <label htmlFor="inventory-end-date">Ending Date</label>
+                    <input
+                        id="inventory-end-date"
+                        type="date"
+                        value={endDate}
+                        onChange={(e) => setEndDate(e.target.value)}
+                    />
+                </div>
             </div>
 
             <div className="manage-table-card">
@@ -193,6 +243,7 @@ const Inventory = () => {
                                     <th>Purchase Price</th>
                                     <th>Selling Price</th>
                                     <th>Restocked</th>
+                                    <th>Expiry Date</th>
                                     <th>Actions</th>
                                 </tr>
                             </thead>
@@ -209,6 +260,7 @@ const Inventory = () => {
                                         <td>₹ {Number(product.purchase_cost).toFixed(2)}</td>
                                         <td>₹ {Number(product.price).toFixed(2)}</td>
                                         <td>{product.restocked ? new Date(product.restocked).toLocaleDateString() : '-'}</td>
+                                        <td>{product.expirydate ? new Date(product.expirydate).toLocaleDateString() : '-'}</td>
                                         <td>
                                             <div className="table-actions">
                                                 <button

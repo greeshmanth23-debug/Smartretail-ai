@@ -1,13 +1,14 @@
 import express from 'express';
 import mongoose from 'mongoose';
 import productModel from '../models/product.js';
+import Bill from '../models/bill.js';
 
 
 const productRoutes = express.Router();
 
 productRoutes.post('/addproduct', async (req, res) => {
     try {
-        const { productname, productprice, productquantity, productpurchasecost, restockdate, category, userid } = req.body;
+        const { productname, productprice, productquantity, productpurchasecost, restockdate, expirydate, category, userid } = req.body;
         const existingProduct = await productModel.findOne({ productname, userid });
         if (existingProduct) {
             return res.status(400).json({ message: 'Product already exists' });
@@ -20,6 +21,7 @@ productRoutes.post('/addproduct', async (req, res) => {
             quantity: Number(productquantity),
             purchase_cost: Number(productpurchasecost),
             restocked: restockdate ? new Date(restockdate) : new Date(),
+            expirydate: expirydate ? new Date(expirydate) : null,
             category,
             userid,
         });
@@ -60,5 +62,38 @@ productRoutes.delete('/deleteproduct/:id', async (req, res) => {
         res.status(500).json({ message: 'Internal server error' });
     }
 });
+productRoutes.get('/getproductsales/:userid', async (req, res) => {
+    try {
+        const { userid } = req.params;
+        const products = await productModel.find({ userid });
+        const totalsales = [];
+
+        for (const product of products) {
+            const purchases = await Bill.find({
+                userid,
+                "cart": {
+                    $elemMatch: {
+                        productid: product.productid
+                    }
+                }
+            });
+            let totalquantity = 0;
+            for (const purchase of purchases) {
+                totalquantity += purchase.cart.find((item) => item.productid === product.productid).count;
+            }
+            totalsales.push({
+                productname: product.productname,
+                revenue: totalquantity * product.price,
+                purchasecost: totalquantity * product.purchase_cost,
+                quantitysold: totalquantity,
+            });
+        }
+        res.status(200).json(totalsales);
+    } catch (error) {
+        console.error('Error fetching product sales:', error);
+        res.status(500).json({ message: 'Internal server error' });
+    }
+});
+
 
 export default productRoutes;

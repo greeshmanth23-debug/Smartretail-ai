@@ -47,6 +47,16 @@ const Dashboard = () => {
             <span className="action-title">Customers</span>
             <span className="action-subtitle">View &amp; add customers</span>
           </button>
+
+          <button
+            type="button"
+            className="dashboard-action-card"
+            onClick={() => navigate('/reports')}
+          >
+            <div className="action-icon action-icon-amber">📊</div>
+            <span className="action-title">Reports</span>
+            <span className="action-subtitle">View sales, stock &amp; profit</span>
+          </button>
         </div>
       </section>
     </div>

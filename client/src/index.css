@@ -134,15 +134,18 @@ body {
    ========================================================================== */
 
 .app-shell {
-  display: flex;
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  grid-template-rows: 68px 1fr;
   min-height: 100vh;
   width: 100%;
   background: #f8fafc;
 }
 
 .app-sidebar {
+  grid-column: 1;
+  grid-row: 1 / -1;
   width: 224px;
-  flex-shrink: 0;
   background: #111319;
   color: #e2e8f0;
   display: flex;
@@ -185,6 +188,12 @@ body {
 .sidebar-link {
   display: flex;
   align-items: center;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
   padding: 13px 22px;
   color: #cbd5e1;
   text-decoration: none;
@@ -232,14 +241,9 @@ body {
   display: none;
 }
 
-.app-main {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-
 .app-topbar {
+  grid-column: 2;
+  grid-row: 1;
   height: 68px;
   background: #ffffff;
   border-bottom: 1px solid #e5e7eb;
@@ -304,7 +308,8 @@ body {
 }
 
 .app-content {
-  flex: 1;
+  grid-column: 2;
+  grid-row: 2;
   padding: 28px 32px;
   min-width: 0;
 }
@@ -349,7 +354,7 @@ body {
 
 .dashboard-actions-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 20px;
 }
 
@@ -396,6 +401,10 @@ body {
 
 .action-icon-rose {
   background: #fee2e2;
+}
+
+.action-icon-amber {
+  background: #fef3c7;
 }
 
 .action-title {
@@ -481,6 +490,12 @@ body {
 .btn-primary-blue:hover {
   background: #1558c0;
   transform: translateY(-1px);
+}
+
+.btn-primary-blue:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
 }
 
 .page-empty {
@@ -617,7 +632,7 @@ body {
 
 .manage-inline-form {
   display: grid;
-  grid-template-columns: 1.4fr 0.85fr 0.85fr 0.85fr 1fr auto;
+  grid-template-columns: 1.3fr 0.8fr 0.8fr 0.8fr 1fr 1fr auto;
   gap: 12px;
   align-items: end;
 }
@@ -633,7 +648,7 @@ body {
 
 .manage-filter-bar {
   display: grid;
-  grid-template-columns: minmax(220px, 340px) 220px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 240px));
   gap: 14px;
   align-items: end;
 }
@@ -828,6 +843,121 @@ body {
 }
 
 /* ==========================================================================
+   Reports Hub & Report Back Navigation
+   ========================================================================== */
+
+.reports-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.reports-header {
+  background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+  color: #ffffff;
+  border-radius: 14px;
+  padding: 26px 30px;
+  box-shadow: 0 10px 26px -8px rgba(15, 23, 42, 0.28);
+}
+
+.reports-header h2 {
+  margin: 0 0 6px;
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.reports-header p {
+  margin: 0;
+  font-size: 0.94rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.reports-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.report-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 14px;
+  cursor: pointer;
+  font-family: inherit;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.report-card:hover {
+  transform: translateY(-2px);
+  border-color: #cbd5e1;
+  box-shadow: 0 12px 26px -6px rgba(15, 23, 42, 0.1);
+}
+
+.report-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.report-card-title {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.report-card-subtitle {
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: #64748b;
+}
+
+.report-card-cta {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #1d72f3;
+}
+
+.report-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn-back-reports {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.btn-back-reports:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+  color: #0f172a;
+}
+
+/* ==========================================================================
    Responsive Breakpoints (Laptop / Tablet / Mobile)
    ========================================================================== */
 
@@ -842,6 +972,10 @@ body {
 
   .manage-inline-form-customers .manage-form-submit {
     grid-column: 1 / -1;
+  }
+
+  .dashboard-actions-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -860,6 +994,16 @@ body {
 }
 
 @media (max-width: 768px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+    grid-template-rows: 68px 1fr;
+  }
+
+  .app-topbar,
+  .app-content {
+    grid-column: 1;
+  }
+
   .app-sidebar {
     position: fixed;
     left: 0;
@@ -904,7 +1048,8 @@ body {
   .manage-filter-bar,
   .manage-filter-bar-single,
   .billing-search-row,
-  .dashboard-actions-grid {
+  .dashboard-actions-grid,
+  .reports-grid {
     grid-template-columns: 1fr;
   }
 

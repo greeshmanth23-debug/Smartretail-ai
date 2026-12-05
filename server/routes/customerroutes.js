@@ -58,4 +58,5 @@ customerRoutes.delete('/deletecustomer/:id', async (req, res) => {
     }
 });
 
+
 export default customerRoutes;

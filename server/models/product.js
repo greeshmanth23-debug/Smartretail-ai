@@ -11,8 +11,9 @@ const productSchema = new mongoose.Schema({
     quantity: Number,
     userid: String,
     restocked: Date,
+    expirydate: Date,
     category: String,
     purchase_cost: Number
-});
+}, { timestamps: true });
 
 export default mongoose.model('Product', productSchema);

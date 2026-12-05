@@ -9,6 +9,8 @@ const Customers = () => {
 
     const [customers, setCustomers] = useState([]);
     const [searchQuery, setSearchQuery] = useState('');
+    const [startDate, setStartDate] = useState('');
+    const [endDate, setEndDate] = useState('');
 
     const getallcustomers = async () => {
         if (!userid) return;
@@ -75,12 +77,33 @@ const Customers = () => {
         }
     };
 
+    const getCustomerTime = (customer) => {
+        if (customer.createdAt) return new Date(customer.createdAt).getTime();
+        if (customer._id) return parseInt(customer._id.substring(0, 8), 16) * 1000;
+        return 0;
+    };
+
+    const isWithinDateRange = (customer) => {
+        const time = getCustomerTime(customer);
+        if (startDate) {
+            const [y, m, d] = startDate.split('-').map(Number);
+            const start = new Date(y, m - 1, d, 0, 0, 0, 0).getTime();
+            if (time < start) return false;
+        }
+        if (endDate) {
+            const [y, m, d] = endDate.split('-').map(Number);
+            const end = new Date(y, m - 1, d, 23, 59, 59, 999).getTime();
+            if (time > end) return false;
+        }
+        return true;
+    };
+
     const filteredCustomers = customers.filter((customer) => {
         const query = searchQuery.trim().toLowerCase();
-        return (
+        const matchesSearch =
             (customer.customername || '').toLowerCase().includes(query) ||
-            (customer.customerphone || '').toLowerCase().includes(query)
-        );
+            (customer.customerphone || '').toLowerCase().includes(query);
+        return matchesSearch && isWithinDateRange(customer);
     });
 
     return (
@@ -115,7 +138,7 @@ const Customers = () => {
                 </form>
             </div>
 
-            <div className="manage-filter-bar manage-filter-bar-single">
+            <div className="manage-filter-bar">
                 <div className="control-field">
                     <label htmlFor="search-customers">Search Customers</label>
                     <input
@@ -124,6 +147,24 @@ const Customers = () => {
                         placeholder="Search by name or phone..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
+                    />
+                </div>
+                <div className="control-field">
+                    <label htmlFor="customers-start-date">Beginning Date</label>
+                    <input
+                        id="customers-start-date"
+                        type="date"
+                        value={startDate}
+                        onChange={(e) => setStartDate(e.target.value)}
+                    />
+                </div>
+                <div className="control-field">
+                    <label htmlFor="customers-end-date">Ending Date</label>
+                    <input
+                        id="customers-end-date"
+                        type="date"
+                        value={endDate}
+                        onChange={(e) => setEndDate(e.target.value)}
                     />
                 </div>
             </div>
